@@ -1,0 +1,2 @@
+/* Compatibility entry point: HTML pages load css/style.css, while the maintained stylesheet lives in assets/style.css. */
+@import url("../assets/style.css");
