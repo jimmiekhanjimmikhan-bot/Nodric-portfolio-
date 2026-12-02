@@ -1,3 +1,26 @@
+<script>
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+import { getDatabase } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCoxNq9NCT_3xykMLpvPZZyd2idL2Kvedo",
+  authDomain: "nodric.firebaseapp.com",
+  projectId: "nodric",
+  storageBucket: "nodric.firebasestorage.app",
+  messagingSenderId: "868783232438",
+  appId: "1:868783232438:web:581a19209b1b91f5a35d17",
+  measurementId: "G-LD6KFVG294",
+  databaseURL: "https://nodric-default-rtdb.firebaseio.com/"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+// Realtime Database Initialize
+export const db = getDatabase(app);</script>
 (function(){
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
