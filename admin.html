@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Nordic &amp; Co</title><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Playfair+Display&display=swap"><link rel="stylesheet" href="assets/style.css"></head><body class="adm">
-<div class="gate" id="gate" hidden><form id="gf"><h2>Admin login</h2><p class="mute">Enter the admin password.</p><label for="gp">Password</label><input id="gp" type="password" autocomplete="current-password" required><div class="err" id="ge"></div><br><button class="btn block">Log in</button><p class="mute" style="margin-top:14px;font-size:.85rem">Default password: admin123. Change it in Settings.</p></form></div>
+<div class="gate" id="gate" hidden><form id="gf"><h2>Admin login</h2><p class="mute">Enter the admin password.</p><label for="gp">Password</label><input id="gp" type="password" autocomplete="current-password" required><div class="err" id="ge"></div><br><button class="btn block">Log in</button></form></div>
 <div class="admin"><aside><a class="logo" href="index.html">NORDIC &amp; CO</a><p class="mute">Admin</p>
 <nav class="side" aria-label="Admin"><button class="on" data-tab="dash">Dashboard</button><button data-tab="pages">Edit pages</button><button data-tab="prod">Products</button><button data-tab="set">Settings</button><button data-tab="back">Backup</button></nav>
 <p class="me">Alex Berg<br>admin@nordicandco.com<br><a href="index.html" style="color:#f3ede2">View website</a></p></aside>
@@ -24,7 +24,7 @@
 <section class="tab" id="t-back"><div class="head"><div><h1>Backup</h1><p class="mute">Your edits are stored in this browser. Export a copy regularly.</p></div></div>
 <div class="card" style="max-width:640px"><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn fit" id="ex">Export backup</button><label class="btn alt fit" style="margin:0;cursor:pointer">Import backup<input id="im" type="file" accept=".json" hidden></label><button class="btn danger fit" id="ra">Reset everything</button></div></div></section>
 </main></div>
-<script src="js/cms.js"></script>
+<script src="cms.js"></script>
 <script>
 (function(){
 'use strict';
