@@ -1,4 +1,85 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Nordic &amp; Co</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Playfair+Display&display=swap"><link rel="stylesheet" href="css/style.css"></head><body><div class="admin"><aside><a class="logo" href="index.html">NORDIC &amp; CO</a><p class="mute">Admin</p><nav class="side" style="margin-top:24px" aria-label="Admin"><a class="on" href="admin.html">Dashboard</a><a href="#">Orders</a><a href="#">Products</a><a href="#">Customers</a><a href="#">Analytics</a><a href="#">Settings</a></nav><p class="mute" style="margin-top:40px">Alex Berg<br>admin@nordicandco.com<br>v2.1.0</p></aside><main><div class="row"><div><h1>Welcome back, Admin</h1><p class="mute">Here is what is happening today, October 14, 2024</p></div><button class="btn fit" onclick="window.print()">Export report</button></div>
-<div class="grid g4" style="margin:28px 0"><div class="card stat">Total revenue<b>$48,290</b><span class="up">+12.5% vs last month</span></div><div class="card stat">Total orders<b>1,240</b><span class="up">+8.3% vs last month</span></div><div class="card stat">Active customers<b>3,842</b><span class="up">+5.1% vs last month</span></div><div class="card stat">Products<b>128</b><span class="mute">+2 new this week</span></div></div>
-<div class="grid g2"><div class="card"><h3>Sales overview, last 6 months</h3><div class="bars" role="img" aria-label="Sales rising from May to October"><i style="height:12%"></i><i style="height:22%"></i><i style="height:38%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:100%"></i></div><p class="mute">May &rarr; Oct: $48,290 total, +12.5% growth</p></div>
-<div class="card"><h3>Recent orders</h3><table><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th></tr><tr><td>#12894</td><td>Emma Lindstr&ouml;m</td><td>$320.00</td><td><span class="tag t-ok">Completed</span></td></tr><tr><td>#12893</td><td>Henrik S&oslash;rensen</td><td>$124.50</td><td><span class="tag t-wait">Pending</span></td></tr><tr><td>#12892</td><td>Sofia Berg</td><td>$210.00</td><td><span class="tag t-ship">Shipped</span></td></tr><tr><td>#12891</td><td>Lucas Johansson</td><td>$89.00</td><td><span class="tag t-bad">Refunded</span></td></tr></table></div></div></main></div><script src="js/main.js"></script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Nordic &amp; Co</title><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Playfair+Display&display=swap"><link rel="stylesheet" href="css/style.css"></head><body class="adm">
+<div class="gate" id="gate" hidden><form id="gf"><h2>Admin login</h2><p class="mute">Enter the admin password.</p><label for="gp">Password</label><input id="gp" type="password" autocomplete="current-password" required><div class="err" id="ge"></div><br><button class="btn block">Log in</button><p class="mute" style="margin-top:14px;font-size:.85rem">Default password: admin123. Change it in Settings.</p></form></div>
+<div class="admin"><aside><a class="logo" href="index.html">NORDIC &amp; CO</a><p class="mute">Admin</p>
+<nav class="side" aria-label="Admin"><button class="on" data-tab="dash">Dashboard</button><button data-tab="pages">Edit pages</button><button data-tab="prod">Products</button><button data-tab="set">Settings</button><button data-tab="back">Backup</button></nav>
+<p class="me">Alex Berg<br>admin@nordicandco.com<br><a href="index.html" style="color:#f3ede2">View website</a></p></aside>
+<main>
+<section class="tab on" id="t-dash"><div class="head"><div><h1>Welcome back, Admin</h1><p class="mute">Manage every page, photo and product of your website from here.</p></div><button class="btn fit" onclick="window.print()">Export report</button></div>
+<div class="grid g4" style="margin-bottom:28px"><div class="card stat">Products live<b id="sP">0</b><span class="mute">managed in Products</span></div><div class="card stat">Text edits<b id="sT">0</b><span class="mute">across all pages</span></div><div class="card stat">Photos replaced<b id="sI">0</b><span class="mute">across all pages</span></div><div class="card stat">Total revenue (demo)<b>$48,290</b><span class="up">+12.5% vs last month</span></div></div>
+<div class="grid g2"><div class="card"><h3>Quick start</h3><p class="mute" style="margin:10px 0 16px">1. Edit pages: pick a page, click text to type, click a photo to replace it.<br>2. Products: add, edit or remove items. They appear on Home, Shop and Product pages.<br>3. Settings: brand name, announcement bar, footer text, accent colour.</p><div class="row"><button class="btn sm" data-go="pages">Edit pages</button><button class="btn alt sm" data-go="prod">Add product</button></div></div>
+<div class="card"><h3>Recent orders (demo data)</h3><div class="tablewrap"><table><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th></tr><tr><td>#12894</td><td>Emma Lindstr&ouml;m</td><td>$320.00</td><td><span class="tag t-ok">Completed</span></td></tr><tr><td>#12893</td><td>Henrik S&oslash;rensen</td><td>$124.50</td><td><span class="tag t-wait">Pending</span></td></tr><tr><td>#12892</td><td>Sofia Berg</td><td>$210.00</td><td><span class="tag t-ship">Shipped</span></td></tr></table></div></div></div></section>
+
+<section class="tab" id="t-pages"><div class="head"><div><h1>Edit pages</h1><p class="mute">Text, photos, About, Contact, Help, Terms: everything is editable.</p></div></div>
+<div class="tools"><select id="pg" aria-label="Page"></select><button class="btn alt sm" id="dk">Desktop</button><button class="btn alt sm" id="mb">Mobile</button><button class="btn alt sm" id="rl">Reload</button><a class="btn alt sm" id="op" target="_blank" rel="noopener">Open page</a><button class="btn danger sm" id="rs">Reset this page</button><span class="mute" id="st"></span></div>
+<p class="hint">Click any text to type. Click a photo to upload a new one. Product text and prices are changed in Products. Header and footer links are shared by all pages.</p>
+<div class="frame" id="fr"><iframe id="if" title="Page editor"></iframe></div></section>
+
+<section class="tab" id="t-prod"><div class="head"><div><h1>Products</h1><p class="mute">Shown on Home (featured), Shop and Product pages.</p></div></div>
+<div class="card" style="margin-bottom:24px"><h3 id="pfT">Add product</h3><form id="pf" class="pform"><div><label>Name</label><input name="name" required></div><div><label>Price</label><input name="price" type="number" min="0" step="0.01" required></div><div><label>Category</label><input name="cat" list="cl" placeholder="apparel" required><datalist id="cl"><option>apparel</option><option>accessories</option><option>footwear</option></datalist></div><div><label>Rating</label><input name="rating" type="number" min="1" max="5" step="0.1" value="4.8"></div><div class="full"><label>Description</label><textarea name="desc" rows="3"></textarea></div><div><label>Photo</label><input name="file" type="file" accept="image/*"></div><div><label style="margin-top:44px"><input name="featured" type="checkbox"> Show on homepage</label></div><div class="full row" style="margin-top:18px;justify-content:flex-start"><button class="btn fit">Save product</button><button type="button" class="btn alt fit" id="pc">Cancel</button></div></form></div>
+<div class="card"><div class="tablewrap"><table id="pt"></table></div></div></section>
+
+<section class="tab" id="t-set"><div class="head"><div><h1>Settings</h1><p class="mute">Applied on every page of the website.</p></div></div>
+<div class="card" style="max-width:640px"><form id="sf"><label>Brand name (header logo)</label><input name="brand" placeholder="NORDIC &amp; CO"><label>Announcement bar (leave empty to hide)</label><input name="announce" placeholder="Free shipping on orders over $100"><label>Footer text</label><input name="footer" placeholder="&copy; 2026 Nordic &amp; Co."><div class="row"><div><label>Accent colour</label><input name="accent" type="color" value="#a8895a"></div><div><label>Currency symbol</label><input name="cur" placeholder="$" maxlength="4"></div></div><label>New admin password (leave empty to keep)</label><input name="pass" type="password" autocomplete="new-password"><br><button class="btn">Save settings</button></form></div></section>
+
+<section class="tab" id="t-back"><div class="head"><div><h1>Backup</h1><p class="mute">Your edits are stored in this browser. Export a copy regularly.</p></div></div>
+<div class="card" style="max-width:640px"><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn fit" id="ex">Export backup</button><label class="btn alt fit" style="margin:0;cursor:pointer">Import backup<input id="im" type="file" accept=".json" hidden></label><button class="btn danger fit" id="ra">Reset everything</button></div></div></section>
+</main></div>
+<script src="js/cms.js"></script>
+<script>
+(function(){
+'use strict';
+var C=window.CMS,$=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))},D;
+function toast(m){var t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2400)}
+function commit(){if(!C.save(D)){toast('Storage is full. Use smaller photos or export a backup.');return false}return true}
+function pass(){return (D.set.pass)||'admin123'}
+
+/* login gate */
+var gate=$('#gate');
+if(sessionStorage.getItem('nco_admin')!=='1')gate.hidden=false;
+$('#gf').addEventListener('submit',function(e){e.preventDefault();D=C.load();if($('#gp').value===pass()){sessionStorage.setItem('nco_admin','1');gate.hidden=true}else $('#ge').textContent='Wrong password.'});
+
+/* tabs */
+function tab(n){$$('.tab').forEach(function(t){t.classList.toggle('on',t.id==='t-'+n)});$$('nav.side button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===n)});if(n==='pages'&&!$('#if').src)loadFrame();if(n==='dash')stats();location.hash=n}
+$$('nav.side button').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.tab)})});
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.go)})});
+
+function stats(){D=C.load();$('#sP').textContent=D.products.length;var t=0,i=0;Object.keys(D.text).forEach(function(k){t+=Object.keys(D.text[k]).length});Object.keys(D.img).forEach(function(k){i+=Object.keys(D.img[k]).length});$('#sT').textContent=t;$('#sI').textContent=i}
+
+/* page editor */
+var sel=$('#pg');C.PAGES.forEach(function(p){var o=document.createElement('option');o.value=p;o.textContent=p+'.html';sel.appendChild(o)});
+function url(){return sel.value+'.html?cmsedit=1&t='+Date.now()}
+function loadFrame(){$('#if').src=url();$('#op').href=sel.value+'.html'}
+sel.addEventListener('change',loadFrame);$('#rl').addEventListener('click',loadFrame);
+$('#dk').addEventListener('click',function(){$('#fr').classList.remove('m')});$('#mb').addEventListener('click',function(){$('#fr').classList.add('m')});
+$('#rs').addEventListener('click',function(){if(!confirm('Reset all text and photo edits on '+sel.value+'.html?'))return;D=C.load();delete D.text[sel.value];delete D.img[sel.value];commit();loadFrame();toast('Page reset')});
+window.addEventListener('message',function(e){if(e.data&&e.data.cms)$('#st').textContent=e.data.cms});
+
+/* products */
+var editing=null;
+function plist(){D=C.load();var h='<tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Home</th><th></th></tr>';
+ D.products.forEach(function(p){h+='<tr><td><span class="thumb" style="'+(p.img?'background-image:url(\''+p.img+'\')':'')+'"></span></td><td>'+C.esc(p.name)+'</td><td>'+C.esc(p.cat)+'</td><td>'+C.esc(D.set.cur||'$')+C.esc(p.price)+'</td><td>'+(p.featured?'Yes':'No')+'</td><td><button class="btn alt sm" data-e="'+p.id+'">Edit</button><button class="btn danger sm" data-d="'+p.id+'">Delete</button></td></tr>'});
+ $('#pt').innerHTML=h}
+$('#pt').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;D=C.load();
+ if(b.dataset.d){if(confirm('Delete this product?')){D.products=D.products.filter(function(p){return p.id!==b.dataset.d});commit();plist();toast('Product deleted')}}
+ if(b.dataset.e){var p=D.products.filter(function(x){return x.id===b.dataset.e})[0],f=$('#pf');editing=p.id;['name','price','cat','rating','desc'].forEach(function(k){f[k].value=p[k]});f.featured.checked=!!p.featured;$('#pfT').textContent='Edit product';window.scrollTo(0,0)}});
+function pclear(){editing=null;$('#pf').reset();$('#pfT').textContent='Add product'}
+$('#pc').addEventListener('click',pclear);
+$('#pf').addEventListener('submit',function(e){e.preventDefault();var f=e.target;D=C.load();
+ function done(img){var p=editing?D.products.filter(function(x){return x.id===editing})[0]:{id:'p'+Date.now(),img:''};
+  p.name=f.name.value.trim();p.price=+f.price.value;p.cat=f.cat.value.trim().toLowerCase();p.rating=+f.rating.value||4.8;p.desc=f.desc.value.trim();p.featured=f.featured.checked;if(img)p.img=img;
+  if(!editing)D.products.push(p);if(commit()){plist();pclear();toast('Product saved')}}
+ if(f.file.files[0])C.resize(f.file.files[0],900,done);else done(null)});
+
+/* settings */
+function sfill(){D=C.load();var f=$('#sf');['brand','announce','footer','cur'].forEach(function(k){f[k].value=D.set[k]||''});f.accent.value=D.set.accent||'#a8895a'}
+$('#sf').addEventListener('submit',function(e){e.preventDefault();var f=e.target;D=C.load();['brand','announce','footer','cur','accent'].forEach(function(k){D.set[k]=f[k].value.trim()});if(f.pass.value)D.set.pass=f.pass.value;f.pass.value='';if(commit())toast('Settings saved')});
+
+/* backup */
+$('#ex').addEventListener('click',function(){D=C.load();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='nordic-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()});
+$('#im').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{D=JSON.parse(r.result);if(!D.products)throw 0;commit();plist();sfill();stats();toast('Backup imported')}catch(x){toast('This file is not a valid backup')}};r.readAsText(f)});
+$('#ra').addEventListener('click',function(){if(confirm('Delete ALL edits, products and settings?')){localStorage.removeItem(C.KEY);D=C.load();plist();sfill();stats();toast('Everything reset')}});
+
+D=C.load();plist();sfill();stats();
+var h=location.hash.slice(1);if(['dash','pages','prod','set','back'].indexOf(h)>-1)tab(h);
+})();
+</script></body></html>
