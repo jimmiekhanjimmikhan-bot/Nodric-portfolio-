@@ -17,15 +17,35 @@ var PAGES=['index','shop','product','about','journal','help','terms','contact','
 var page=(location.pathname.split('/').pop()||'index.html').replace(/\.html?$/,'')||'index';
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 
+function obj(a){if(!Array.isArray(a))return a||{};var o={};a.forEach(function(v,i){if(v)o[i]=v});return o}
 function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-  d.text=d.text||{};d.img=d.img||{};d.set=d.set||{};d.products=d.products||JSON.parse(JSON.stringify(DEF));return d}
-function save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){return false}}
-function resize(file,max,cb){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};i.src=r.result};r.readAsDataURL(file)}
+  d.text=d.text||{};d.img=d.img||{};d.set=d.set||{};
+  Object.keys(d.text).forEach(function(k){d.text[k]=obj(d.text[k])});Object.keys(d.img).forEach(function(k){d.img[k]=obj(d.img[k])});
+  if(d.products&&!Array.isArray(d.products))d.products=Object.keys(d.products).map(function(k){return d.products[k]});
+  if(!d.products)d.products=d.pinit?[]:JSON.parse(JSON.stringify(DEF));return d}
+
+/* ---------- Firebase Realtime Database sync ---------- */
+var needAuth=page==='admin'||/[?&]cmsedit=1/.test(location.search),db=null,auth=null,authReady=Promise.resolve(null),pt;
+var FB='https://www.gstatic.com/firebasejs/10.12.2/';
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+var fbInit=loadScript(FB+'firebase-app-compat.js').then(function(){return Promise.all([loadScript(FB+'firebase-database-compat.js'),needAuth?loadScript(FB+'firebase-auth-compat.js'):0])})
+ .then(function(){return loadScript('firebase-config.js')}).then(function(){
+  firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.database();
+  if(needAuth){auth=firebase.auth();authReady=new Promise(function(r){var u=auth.onAuthStateChanged(function(x){u();r(x)})})}
+ }).catch(function(e){console.warn('Firebase unavailable, using local cache',e)});
+function timeout(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function pull(){return fbInit.then(function(){if(!db)return;return Promise.race([db.ref('cms').once('value').then(function(s){var v=s.val();if(v)try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}),timeout(4000)])}).catch(function(){})}
+function say(ok,msg){window.dispatchEvent(new CustomEvent('cms-sync',{detail:{ok:ok,msg:msg}}))}
+function push(){clearTimeout(pt);pt=setTimeout(function(){fbInit.then(function(){if(!db||!auth)throw new Error('Cloud not connected');return authReady}).then(function(u){if(!u)throw new Error('Please log in to the admin panel');return db.ref('cms').set(load())}).then(function(){say(true,'Saved to cloud')}).catch(function(e){say(false,'Not saved to cloud: '+(e.message||e))})},400)}
+function save(d){d.pinit=true;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){return false}push();return true}
+function reset(){try{localStorage.removeItem(KEY)}catch(e){}return fbInit.then(function(){return authReady}).then(function(u){if(db&&u)return db.ref('cms').remove()})}
+function resize(file,max,cb){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.75))};i.src=r.result};r.readAsDataURL(file)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
 var D=load(),CUR=(D.set.cur||'$');
-window.CMS={KEY:KEY,DEF:DEF,PAGES:PAGES,load:load,save:save,resize:resize,esc:esc,cur:CUR};
-if(page==='admin')return;
+var CMS=window.CMS={KEY:KEY,DEF:DEF,PAGES:PAGES,load:load,save:save,reset:reset,resize:resize,esc:esc,cur:CUR};
+CMS.ready=pull().then(function(){return authReady}).then(function(){CMS.auth=auth;CMS.db=db;D=load();CMS.cur=CUR=(D.set.cur||'$');if(page!=='admin')run();document.documentElement.classList.remove('cms-wait')});
+function run(){
 
 /* ---------- settings ---------- */
 var S=D.set;
@@ -64,7 +84,7 @@ imgs.forEach(function(e,i){e._i=i;e.dataset.cmsO=(e.getAttribute('aria-label')||
 function paint(e,u){if(e.tagName==='IMG')e.src=u;else{e.style.backgroundImage='url(\''+u+'\')';e.classList.add('has-img')}}
 
 /* ---------- visual edit mode (admin iframe) ---------- */
-if(/[?&]cmsedit=1/.test(location.search)){
+if(/[?&]cmsedit=1/.test(location.search))authReady.then(function(u){if(!u)return;
   document.documentElement.classList.add('cms-edit');
   var bar=document.createElement('div');bar.className='cms-bar';bar.textContent='Edit mode: click any text to type. Click a photo to replace it. Changes save automatically.';document.body.insertBefore(bar,document.body.firstChild);
   var note=function(t){bar.textContent=t;try{parent.postMessage({cms:t},'*')}catch(e){}};
@@ -76,12 +96,14 @@ if(/[?&]cmsedit=1/.test(location.search)){
   })});
   imgs.forEach(function(e){e.classList.add('cms-img');e.title='Click to replace photo'});
   var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;document.body.appendChild(fi);var cur=null;
-  fi.addEventListener('change',function(){var f=fi.files[0];if(!f||!cur)return;resize(f,1400,function(u){var d=load();d.img[page]=d.img[page]||{};d.img[page][cur._i]={o:cur.dataset.cmsO,u:u};paint(cur,u);note(save(d)?'Photo saved':'Storage is full: use smaller photos or export a backup.');fi.value=''})});
+  fi.addEventListener('change',function(){var f=fi.files[0];if(!f||!cur)return;resize(f,1100,function(u){var d=load();d.img[page]=d.img[page]||{};d.img[page][cur._i]={o:cur.dataset.cmsO,u:u};paint(cur,u);note(save(d)?'Photo saved':'Storage is full: use smaller photos or export a backup.');fi.value=''})});
   document.addEventListener('click',function(ev){
     var t=ev.target.closest('.cms-img');
     if(ev.target.closest('a,button,summary,label')||t){ev.preventDefault();ev.stopPropagation()}
     if(t){cur=t;fi.click()}
   },true);
   document.addEventListener('submit',function(ev){ev.preventDefault()},true);
+  window.addEventListener('cms-sync',function(e){note(e.detail.msg)});
+});
 }
 })();

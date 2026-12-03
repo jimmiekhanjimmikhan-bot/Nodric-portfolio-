@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | Nordic &amp; Co</title><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Playfair+Display&display=swap"><link rel="stylesheet" href="assets/style.css"></head><body class="adm">
-<div class="gate" id="gate" hidden><form id="gf"><h2>Admin login</h2><p class="mute">Enter the admin password.</p><label for="gp">Password</label><input id="gp" type="password" autocomplete="current-password" required><div class="err" id="ge"></div><br><button class="btn block">Log in</button></form></div>
+<div class="gate" id="gate"><form id="gf"><h2>Admin login</h2><p class="mute">Log in with your Firebase admin account.</p><label for="ge1">Email</label><input id="ge1" type="email" autocomplete="username" required><label for="gp">Password</label><input id="gp" type="password" autocomplete="current-password" required><div class="err" id="ge"></div><br><button class="btn block">Log in</button></form></div>
 <div class="admin"><aside><a class="logo" href="index.html">NORDIC &amp; CO</a><p class="mute">Admin</p>
 <nav class="side" aria-label="Admin"><button class="on" data-tab="dash">Dashboard</button><button data-tab="pages">Edit pages</button><button data-tab="prod">Products</button><button data-tab="set">Settings</button><button data-tab="back">Backup</button></nav>
-<p class="me">Alex Berg<br>admin@nordicandco.com<br><a href="index.html" style="color:#f3ede2">View website</a></p></aside>
+<p class="me">Alex Berg<br>admin@nordicandco.com<br><a href="index.html" style="color:#f3ede2">View website</a><br><a href="#" id="lo" style="color:#f3ede2">Log out</a></p></aside>
 <main>
 <section class="tab on" id="t-dash"><div class="head"><div><h1>Welcome back, Admin</h1><p class="mute">Manage every page, photo and product of your website from here.</p></div><button class="btn fit" onclick="window.print()">Export report</button></div>
 <div class="grid g4" style="margin-bottom:28px"><div class="card stat">Products live<b id="sP">0</b><span class="mute">managed in Products</span></div><div class="card stat">Text edits<b id="sT">0</b><span class="mute">across all pages</span></div><div class="card stat">Photos replaced<b id="sI">0</b><span class="mute">across all pages</span></div><div class="card stat">Total revenue (demo)<b>$48,290</b><span class="up">+12.5% vs last month</span></div></div>
@@ -19,9 +19,9 @@
 <div class="card"><div class="tablewrap"><table id="pt"></table></div></div></section>
 
 <section class="tab" id="t-set"><div class="head"><div><h1>Settings</h1><p class="mute">Applied on every page of the website.</p></div></div>
-<div class="card" style="max-width:640px"><form id="sf"><label>Brand name (header logo)</label><input name="brand" placeholder="NORDIC &amp; CO"><label>Announcement bar (leave empty to hide)</label><input name="announce" placeholder="Free shipping on orders over $100"><label>Footer text</label><input name="footer" placeholder="&copy; 2026 Nordic &amp; Co."><div class="row"><div><label>Accent colour</label><input name="accent" type="color" value="#a8895a"></div><div><label>Currency symbol</label><input name="cur" placeholder="$" maxlength="4"></div></div><label>New admin password (leave empty to keep)</label><input name="pass" type="password" autocomplete="new-password"><br><button class="btn">Save settings</button></form></div></section>
+<div class="card" style="max-width:640px"><form id="sf"><label>Brand name (header logo)</label><input name="brand" placeholder="NORDIC &amp; CO"><label>Announcement bar (leave empty to hide)</label><input name="announce" placeholder="Free shipping on orders over $100"><label>Footer text</label><input name="footer" placeholder="&copy; 2026 Nordic &amp; Co."><div class="row"><div><label>Accent colour</label><input name="accent" type="color" value="#a8895a"></div><div><label>Currency symbol</label><input name="cur" placeholder="$" maxlength="4"></div></div><br><button class="btn">Save settings</button></form></div></section>
 
-<section class="tab" id="t-back"><div class="head"><div><h1>Backup</h1><p class="mute">Your edits are stored in this browser. Export a copy regularly.</p></div></div>
+<section class="tab" id="t-back"><div class="head"><div><h1>Backup</h1><p class="mute">Everything is saved to your Firebase cloud. Export a copy now and then.</p></div></div>
 <div class="card" style="max-width:640px"><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn fit" id="ex">Export backup</button><label class="btn alt fit" style="margin:0;cursor:pointer">Import backup<input id="im" type="file" accept=".json" hidden></label><button class="btn danger fit" id="ra">Reset everything</button></div></div></section>
 </main></div>
 <script src="cms.js"></script>
@@ -31,12 +31,14 @@
 var C=window.CMS,$=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))},D;
 function toast(m){var t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2400)}
 function commit(){if(!C.save(D)){toast('Storage is full. Use smaller photos or export a backup.');return false}return true}
-function pass(){return (D.set.pass)||'admin123'}
 
-/* login gate */
-var gate=$('#gate');
-if(sessionStorage.getItem('nco_admin')!=='1')gate.hidden=false;
-$('#gf').addEventListener('submit',function(e){e.preventDefault();D=C.load();if($('#gp').value===pass()){sessionStorage.setItem('nco_admin','1');gate.hidden=true}else $('#ge').textContent='Wrong password.'});
+/* login gate (Firebase Auth) */
+var gate=$('#gate'),auth;
+C.ready.then(function(){auth=C.auth;if(!auth){$('#ge').textContent='Cannot reach Firebase. Check internet and firebase-config.js.';return}
+ auth.onAuthStateChanged(function(u){gate.hidden=!!u;if(u)boot()})});
+$('#gf').addEventListener('submit',function(e){e.preventDefault();$('#ge').textContent='';if(!auth)return;auth.signInWithEmailAndPassword($('#ge1').value,$('#gp').value).catch(function(){$('#ge').textContent='Wrong email or password.'})});
+$('#lo').addEventListener('click',function(e){e.preventDefault();if(auth)auth.signOut()});
+window.addEventListener('cms-sync',function(e){$('#st').textContent=e.detail.msg;if(!e.detail.ok)toast(e.detail.msg)});
 
 /* tabs */
 function tab(n){$$('.tab').forEach(function(t){t.classList.toggle('on',t.id==='t-'+n)});$$('nav.side button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===n)});if(n==='pages'&&!$('#if').src)loadFrame();if(n==='dash')stats();location.hash=n}
@@ -72,14 +74,13 @@ $('#pf').addEventListener('submit',function(e){e.preventDefault();var f=e.target
 
 /* settings */
 function sfill(){D=C.load();var f=$('#sf');['brand','announce','footer','cur'].forEach(function(k){f[k].value=D.set[k]||''});f.accent.value=D.set.accent||'#a8895a'}
-$('#sf').addEventListener('submit',function(e){e.preventDefault();var f=e.target;D=C.load();['brand','announce','footer','cur','accent'].forEach(function(k){D.set[k]=f[k].value.trim()});if(f.pass.value)D.set.pass=f.pass.value;f.pass.value='';if(commit())toast('Settings saved')});
+$('#sf').addEventListener('submit',function(e){e.preventDefault();var f=e.target;D=C.load();['brand','announce','footer','cur','accent'].forEach(function(k){D.set[k]=f[k].value.trim()});if(commit())toast('Settings saved')});
 
 /* backup */
 $('#ex').addEventListener('click',function(){D=C.load();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='nordic-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()});
 $('#im').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{D=JSON.parse(r.result);if(!D.products)throw 0;commit();plist();sfill();stats();toast('Backup imported')}catch(x){toast('This file is not a valid backup')}};r.readAsText(f)});
-$('#ra').addEventListener('click',function(){if(confirm('Delete ALL edits, products and settings?')){localStorage.removeItem(C.KEY);D=C.load();plist();sfill();stats();toast('Everything reset')}});
+$('#ra').addEventListener('click',function(){if(confirm('Delete ALL edits, products and settings (also from the cloud)?')){C.reset().then(function(){D=C.load();plist();sfill();stats();toast('Everything reset')})}});
 
-D=C.load();plist();sfill();stats();
-var h=location.hash.slice(1);if(['dash','pages','prod','set','back'].indexOf(h)>-1)tab(h);
+function boot(){D=C.load();plist();sfill();stats();var h=location.hash.slice(1);if(['dash','pages','prod','set','back'].indexOf(h)>-1)tab(h)}
 })();
 </script></body></html>
